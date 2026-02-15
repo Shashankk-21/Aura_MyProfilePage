@@ -7,8 +7,7 @@ const AnimeBackground: React.FC = () => {
        <div 
          className="absolute inset-0 bg-cover bg-center opacity-15"
          style={{
-           // Using a Manga collage placeholder. Replace this URL with your specific local image if needed.
-           backgroundImage: `url('https://i.pinimg.com/originals/9c/86/03/9c86036b568bc5041079f829f0367305.jpg')`, 
+           backgroundImage: `url('/images/anime-bg.jpeg')`,
            filter: 'grayscale(100%) contrast(1.2)'
          }}
        />
