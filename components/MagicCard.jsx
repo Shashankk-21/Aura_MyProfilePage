@@ -1,11 +1,11 @@
-import React, { useRef, useEffect, useCallback, useState } from 'react';
+import React, { useRef, useEffect, useCallback } from 'react';
 import { gsap } from 'gsap';
 
 const DEFAULT_PARTICLE_COUNT = 6;
 const DEFAULT_SPOTLIGHT_RADIUS = 400;
 const DEFAULT_GLOW_COLOR = '132, 0, 255'; // Purple
 
-const createParticleElement = (x: number, y: number, color: string = DEFAULT_GLOW_COLOR): HTMLDivElement => {
+const createParticleElement = (x, y, color = DEFAULT_GLOW_COLOR) => {
   const el = document.createElement('div');
   el.className = 'particle';
   el.style.cssText = `
@@ -23,19 +23,7 @@ const createParticleElement = (x: number, y: number, color: string = DEFAULT_GLO
   return el;
 };
 
-interface ParticleCardProps {
-  children: React.ReactNode;
-  className?: string;
-  disableAnimations?: boolean;
-  style?: React.CSSProperties;
-  particleCount?: number;
-  glowColor?: string;
-  enableTilt?: boolean;
-  clickEffect?: boolean;
-  enableMagnetism?: boolean;
-}
-
-export const ParticleCard: React.FC<ParticleCardProps> = ({
+export const ParticleCard = ({
   children,
   className = '',
   disableAnimations = false,
@@ -46,13 +34,13 @@ export const ParticleCard: React.FC<ParticleCardProps> = ({
   clickEffect = true,
   enableMagnetism = false
 }) => {
-  const cardRef = useRef<HTMLDivElement>(null);
-  const particlesRef = useRef<HTMLDivElement[]>([]);
-  const timeoutsRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const cardRef = useRef(null);
+  const particlesRef = useRef([]);
+  const timeoutsRef = useRef([]);
   const isHoveredRef = useRef(false);
-  const memoizedParticles = useRef<HTMLDivElement[]>([]);
+  const memoizedParticles = useRef([]);
   const particlesInitialized = useRef(false);
-  const magnetismAnimationRef = useRef<gsap.core.Tween | null>(null);
+  const magnetismAnimationRef = useRef(null);
 
   const initializeParticles = useCallback(() => {
     if (particlesInitialized.current || !cardRef.current) return;
@@ -94,7 +82,7 @@ export const ParticleCard: React.FC<ParticleCardProps> = ({
       const timeoutId = setTimeout(() => {
         if (!isHoveredRef.current || !cardRef.current) return;
 
-        const clone = particle.cloneNode(true) as HTMLDivElement;
+        const clone = particle.cloneNode(true);
         cardRef.current.appendChild(clone);
         particlesRef.current.push(clone);
 
@@ -166,7 +154,7 @@ export const ParticleCard: React.FC<ParticleCardProps> = ({
       }
     };
 
-    const handleMouseMove = (e: MouseEvent) => {
+    const handleMouseMove = (e) => {
       if (!enableTilt && !enableMagnetism) return;
 
       const rect = element.getBoundingClientRect();
@@ -215,13 +203,13 @@ export const ParticleCard: React.FC<ParticleCardProps> = ({
   }, [animateParticles, clearAllParticles, disableAnimations, enableTilt, enableMagnetism, glowColor]);
 
   // CSS for border glow
-  const borderGlowStyles: React.CSSProperties = {
+  const borderGlowStyles = {
      '--glow-x': '50%',
      '--glow-y': '50%',
      '--glow-intensity': '0',
      '--glow-radius': '400px',
      '--glow-color': glowColor
-  } as React.CSSProperties;
+  };
 
   return (
     <div
@@ -255,18 +243,13 @@ export const ParticleCard: React.FC<ParticleCardProps> = ({
   );
 };
 
-export const GlobalSpotlight: React.FC<{
-  containerRef: React.RefObject<HTMLDivElement | null>;
-  enabled?: boolean;
-  spotlightRadius?: number;
-  glowColor?: string;
-}> = ({
+export const GlobalSpotlight = ({
   containerRef,
   enabled = true,
   spotlightRadius = DEFAULT_SPOTLIGHT_RADIUS,
   glowColor = DEFAULT_GLOW_COLOR
 }) => {
-  const spotlightRef = useRef<HTMLDivElement | null>(null);
+  const spotlightRef = useRef(null);
 
   useEffect(() => {
     if (!containerRef?.current || !enabled) return;
@@ -293,7 +276,7 @@ export const GlobalSpotlight: React.FC<{
     document.body.appendChild(spotlight);
     spotlightRef.current = spotlight;
 
-    const handleMouseMove = (e: MouseEvent) => {
+    const handleMouseMove = (e) => {
       if (!spotlightRef.current || !containerRef.current) return;
 
       const rect = containerRef.current.getBoundingClientRect();
@@ -314,7 +297,7 @@ export const GlobalSpotlight: React.FC<{
 
       // Update individual cards
       if (isInside) {
-        const cards = containerRef.current.querySelectorAll('.relative.overflow-hidden') as NodeListOf<HTMLElement>;
+        const cards = containerRef.current.querySelectorAll('.relative.overflow-hidden');
         cards.forEach(card => {
           const cardRect = card.getBoundingClientRect();
           const relativeX = ((e.clientX - cardRect.left) / cardRect.width) * 100;
