@@ -14,12 +14,15 @@ const images = [
 ];
 
 const AnimeBackground = () => {
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  // Start with a random image so it feels different on each reload
+  const [currentImageIndex, setCurrentImageIndex] = useState(() =>
+    Math.floor(Math.random() * images.length)
+  );
 
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentImageIndex((prev) => (prev + 1) % images.length);
-    }, 8000); // Cycle every 8 seconds
+    }, 8000);
     return () => clearInterval(interval);
   }, []);
 

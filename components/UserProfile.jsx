@@ -10,7 +10,7 @@ const mockBackendResponse = {
   college: "Gogte Institute of Technology",
   auraId: "AURA-26-7734",
   isPaid: true,
-  avatarUrl: "/assets/image.png",
+  avatarUrl: null, // Empty for backend integration
   role: "Participant",
   level: 12,
   stats: {
@@ -153,12 +153,20 @@ const UserProfile = () => {
           <div className="md:col-span-1 md:row-span-2 flex justify-center items-start pt-2 bento-item">
              <div ref={profileImgRef} className="relative w-48 h-48 md:w-60 md:h-60 aspect-square z-20 group">
                 {/* Image Container */}
-                <div className="absolute inset-0 overflow-hidden border-2 border-cyan-500/50 bg-black shadow-[0_0_20px_rgba(0,255,255,0.2)] transform rotate-[-2deg] transition-transform duration-500 group-hover:rotate-0 group-hover:scale-105">
-                   <img
-                     src={userData.avatarUrl}
-                     alt="Profile"
-                     className="w-full h-full object-cover filter grayscale group-hover:grayscale-0 transition-all duration-500"
-                   />
+                <div className="absolute inset-0 overflow-hidden border-2 border-cyan-500/50 bg-black/50 shadow-[0_0_20px_rgba(0,255,255,0.2)] transform rotate-[-2deg] transition-transform duration-500 group-hover:rotate-0 group-hover:scale-105 flex items-center justify-center">
+                   {userData.avatarUrl ? (
+                     <img
+                       src={userData.avatarUrl}
+                       alt="Profile"
+                       className="w-full h-full object-cover filter grayscale group-hover:grayscale-0 transition-all duration-500"
+                     />
+                   ) : (
+                     <div className="w-full h-full flex items-center justify-center bg-white/5 group-hover:bg-white/10 transition-colors">
+                       <svg xmlns="http://www.w3.org/2000/svg" className="h-20 w-20 text-cyan-500/50" viewBox="0 0 20 20" fill="currentColor">
+                         <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
+                       </svg>
+                     </div>
+                   )}
                 </div>
 
                 {/* Level Badge */}
