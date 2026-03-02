@@ -1,6 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
 import { motion } from 'framer-motion';
-import type { HTMLMotionProps } from 'framer-motion';
 
 const styles = {
   wrapper: {
@@ -8,7 +7,7 @@ const styles = {
     whiteSpace: 'pre-wrap'
   },
   srOnly: {
-    position: 'absolute' as const,
+    position: 'absolute',
     width: '1px',
     height: '1px',
     padding: 0,
@@ -18,20 +17,6 @@ const styles = {
     border: 0
   }
 };
-
-interface DecryptedTextProps extends HTMLMotionProps<'span'> {
-  text: string;
-  speed?: number;
-  maxIterations?: number;
-  sequential?: boolean;
-  revealDirection?: 'start' | 'end' | 'center';
-  useOriginalCharsOnly?: boolean;
-  characters?: string;
-  className?: string;
-  parentClassName?: string;
-  encryptedClassName?: string;
-  animateOn?: 'view' | 'hover' | 'both';
-}
 
 export default function DecryptedText({
   text,
@@ -46,19 +31,19 @@ export default function DecryptedText({
   encryptedClassName = '',
   animateOn = 'hover',
   ...props
-}: DecryptedTextProps) {
-  const [displayText, setDisplayText] = useState<string>(text);
-  const [isHovering, setIsHovering] = useState<boolean>(false);
-  const [isScrambling, setIsScrambling] = useState<boolean>(false);
-  const [revealedIndices, setRevealedIndices] = useState<Set<number>>(new Set());
-  const [hasAnimated, setHasAnimated] = useState<boolean>(false);
-  const containerRef = useRef<HTMLSpanElement>(null);
+}) {
+  const [displayText, setDisplayText] = useState(text);
+  const [isHovering, setIsHovering] = useState(false);
+  const [isScrambling, setIsScrambling] = useState(false);
+  const [revealedIndices, setRevealedIndices] = useState(new Set());
+  const [hasAnimated, setHasAnimated] = useState(false);
+  const containerRef = useRef(null);
 
   useEffect(() => {
-    let interval: ReturnType<typeof setInterval>;
+    let interval;
     let currentIteration = 0;
 
-    const getNextIndex = (revealedSet: Set<number>): number => {
+    const getNextIndex = (revealedSet) => {
       const textLength = text.length;
       switch (revealDirection) {
         case 'start':
@@ -88,7 +73,7 @@ export default function DecryptedText({
       ? Array.from(new Set(text.split(''))).filter(char => char !== ' ')
       : characters.split('');
 
-    const shuffleText = (originalText: string, currentRevealed: Set<number>): string => {
+    const shuffleText = (originalText, currentRevealed) => {
       if (useOriginalCharsOnly) {
         const positions = originalText.split('').map((char, i) => ({
           char,
@@ -127,11 +112,11 @@ export default function DecryptedText({
     if (isHovering) {
       setIsScrambling(true);
       interval = setInterval(() => {
-        setRevealedIndices((prevRevealed: Set<number>) => {
+        setRevealedIndices((prevRevealed) => {
           if (sequential) {
             if (prevRevealed.size < text.length) {
               const nextIndex = getNextIndex(prevRevealed);
-              const newRevealed = new Set<number>(prevRevealed);
+              const newRevealed = new Set(prevRevealed);
               newRevealed.add(nextIndex);
               setDisplayText(shuffleText(text, newRevealed));
               return newRevealed;
@@ -166,7 +151,7 @@ export default function DecryptedText({
   useEffect(() => {
     if (animateOn !== 'view' && animateOn !== 'both') return;
 
-    const observerCallback = (entries: IntersectionObserverEntry[]) => {
+    const observerCallback = (entries) => {
       entries.forEach(entry => {
         if (entry.isIntersecting && !hasAnimated) {
           setIsHovering(true);
@@ -204,7 +189,6 @@ export default function DecryptedText({
 
   return (
     <motion.span 
-      // @ts-ignore
       className={parentClassName} 
       ref={containerRef} 
       style={styles.wrapper} 
